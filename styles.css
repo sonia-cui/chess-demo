@@ -1,0 +1,353 @@
+/* 全局基础样式：负责页面排版、配色和视觉层次 */
+:root {
+  --bg-top: #f4efe4;
+  --bg-bottom: #d7c5a7;
+  --panel: rgba(255, 251, 243, 0.9);
+  --panel-border: rgba(86, 61, 38, 0.14);
+  --text-main: #2f2418;
+  --text-soft: #6f5b43;
+  --board-border: #4a3422;
+  --light-square: #f2dfbc;
+  --dark-square: #9b6b43;
+  --selected-ring: #ffd24d;
+  --move-dot: rgba(32, 135, 92, 0.85);
+  --capture-dot: rgba(191, 58, 58, 0.88);
+  --shadow: 0 18px 45px rgba(76, 48, 21, 0.18);
+  --coord-size: 28px;
+  --board-gap: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text-main);
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at top, rgba(255, 252, 246, 0.92), rgba(255, 252, 246, 0) 35%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+}
+
+.app {
+  min-height: 100vh;
+  padding: clamp(14px, 3vw, 32px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.game-panel {
+  width: min(960px, 100%);
+  padding: clamp(14px, 2.5vw, 24px);
+  border: 1px solid var(--panel-border);
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.panel-header {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.status-card,
+.tips-card {
+  border: 1px solid rgba(86, 61, 38, 0.12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.status-card {
+  min-width: 190px;
+  padding: 16px 18px;
+  text-align: center;
+}
+
+.status-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-bottom: 8px;
+}
+
+#turn-label {
+  font-size: 24px;
+}
+
+.check-label {
+  min-height: 22px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #b53b2d;
+}
+
+.result-label {
+  min-height: 22px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d6c4a;
+}
+
+.board-wrapper {
+  --board-size: min(560px, calc(100% - ((var(--coord-size) * 2) + (var(--board-gap) * 2))));
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  justify-content: center;
+  justify-items: center;
+  overflow: hidden;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: var(--coord-size) var(--board-size) var(--coord-size);
+  align-items: center;
+  gap: var(--board-gap);
+}
+
+.board-coordinates {
+  display: grid;
+  color: var(--text-soft);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.board-coordinates-top,
+.board-coordinates-bottom {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: var(--board-size);
+  margin-left: calc(var(--coord-size) + var(--board-gap));
+}
+
+.board-coordinates-left,
+.board-coordinates-right {
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  height: var(--board-size);
+}
+
+.board-coordinates span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chessboard {
+  box-sizing: border-box;
+  width: var(--board-size);
+  height: var(--board-size);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border: 10px solid var(--board-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  touch-action: manipulation;
+}
+
+.chessboard.game-over .square {
+  cursor: not-allowed;
+}
+
+.square {
+  position: relative;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: clamp(28px, 7vw, 42px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .square:hover {
+    transform: scale(1.02);
+  }
+}
+
+.square.light {
+  background: var(--light-square);
+}
+
+.square.dark {
+  background: var(--dark-square);
+}
+
+.square.selected {
+  box-shadow: inset 0 0 0 4px var(--selected-ring);
+}
+
+.square.move-target::after,
+.square.capture-target::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.square.move-target::after {
+  width: 18px;
+  height: 18px;
+  background: var(--move-dot);
+}
+
+.square.capture-target::after {
+  inset: 8px;
+  border: 5px solid var(--capture-dot);
+}
+
+.piece-white,
+.piece-black {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.piece-white {
+  color: #fffaf0;
+}
+
+.piece-black {
+  color: #23160d;
+}
+
+.tips-card {
+  margin-top: 24px;
+  padding: 18px 20px;
+}
+
+.tips-card h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.tips-card ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-soft);
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --coord-size: 20px;
+    --board-gap: 4px;
+  }
+
+  .game-panel {
+    border-radius: 22px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .status-card {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .subtitle,
+  .tips-card ul {
+    font-size: 15px;
+  }
+
+  .board-coordinates {
+    font-size: 12px;
+  }
+
+  .chessboard {
+    border-width: 8px;
+    border-radius: 16px;
+  }
+
+  .square.selected {
+    box-shadow: inset 0 0 0 3px var(--selected-ring);
+  }
+
+  .square.move-target::after {
+    width: 14px;
+    height: 14px;
+  }
+
+  .square.capture-target::after {
+    inset: 6px;
+    border-width: 4px;
+  }
+
+  .tips-card {
+    margin-top: 18px;
+    padding: 16px 16px 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --coord-size: 18px;
+  }
+
+  .app {
+    padding: max(10px, env(safe-area-inset-top)) 8px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .game-panel {
+    border-radius: 18px;
+  }
+
+  .panel-header {
+    margin-bottom: 14px;
+  }
+
+  .status-label,
+  .check-label,
+  .result-label {
+    font-size: 13px;
+  }
+
+  #turn-label {
+    font-size: 22px;
+  }
+
+  .tips-card h2 {
+    font-size: 17px;
+  }
+}
